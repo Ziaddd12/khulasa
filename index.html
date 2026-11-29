@@ -628,6 +628,9 @@ html.dark .tab-btn{background:#1c2749;color:#94a3b8}
 .tab-btn.active{background:#4f46e5;color:#fff}
 .dropzone{border:2px dashed #94a3b8;border-radius:.9rem;padding:1.4rem .8rem;text-align:center;cursor:pointer;transition:.15s}
 .dropzone.dragover{border-color:#4f46e5;background:rgba(79,70,229,.06)}
+/* إصلاح موبايل جوهري: عناصر الشبكة لازم تنكدر تنضغط — من غيرها أي محتوى عريض
+   (زي خريطة العقل بعرضها الثابت) بيمدد العمود كله فبتتقطع الصفحة على الموبايل */
+section .grid > *{min-width:0}
 .chip{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.2rem .7rem;font-size:.7rem;font-weight:700}
 .progress-track{height:.5rem;border-radius:999px;background:#e2e8f0;overflow:hidden}
 html.dark .progress-track{background:#253156}
@@ -761,7 +764,7 @@ html.dark .diff-btn.active{background:rgba(99,102,241,.16);color:#a5b4fc}
         <p id="site-tagline" class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold truncate hidden"></p>
       </div>
       <div class="flex-1"></div>
-      <span class="chip bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 hidden md:inline-flex">الإصدار 4.0</span>
+      <span class="chip bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 hidden md:inline-flex">الإصدار 4.0.2</span>
       <button id="theme-btn" type="button" title="تبديل الوضع الليلي/النهاري" class="btn btn-slate !px-3 !py-2.5 text-base leading-none">🌙</button>
     </div>
     <nav id="main-nav" class="flex items-center gap-1.5 overflow-x-auto pb-2 -mx-1 px-1" aria-label="أقسام المنصة">
@@ -831,6 +834,40 @@ html.dark .diff-btn.active{background:rgba(99,102,241,.16);color:#a5b4fc}
     </div>
 
     <div class="card" data-uploader='{"key":"s1","modes":["audio","pdf","image","text"],"target":"s1-text"}'></div>
+
+    <div id="s1-audio-card" class="card hidden">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+        <h3 class="font-black text-lg flex items-center gap-2">🎧 استخراج نص من التسجيل المرفوع</h3>
+        <span id="s1-audio-name" class="label-mini truncate max-w-[240px]"></span>
+      </div>
+      <audio id="s1-audio-el" controls preload="metadata" class="w-full rounded-xl"></audio>
+      <div class="flex items-center gap-2 mt-2 flex-wrap">
+        <span class="label-mini">سرعة التشغيل:</span>
+        <select id="s1-audio-rate" class="field !w-auto !py-1.5 !text-[13px]">
+          <option value="0.5">0.5× بطيء جداً</option>
+          <option value="0.75">0.75× بطيء</option>
+          <option value="1" selected>1× عادي</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5× سريع</option>
+          <option value="2">2× أسرع</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button id="s1-audio-manual" type="button" class="btn btn-primary">✍️ الكتابة أثناء الاستماع — شغالة 100% بدون نت</button>
+        <button id="s1-audio-auto" type="button" class="btn btn-outline">⚡ تحويل تلقائي (تجريبي — يحتاج Chrome وإنترنت)</button>
+        <button id="s1-audio-stop" type="button" class="btn btn-rose hidden">⏹️ إيقاف التحويل</button>
+      </div>
+      <div id="s1-audio-live" class="mt-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 p-3 text-sm min-h-[48px] text-indigo-700 dark:text-indigo-300 hidden"></div>
+      <div id="s1-audio-manual-box" class="mt-3 hidden rounded-xl border border-slate-200 dark:border-[#26335c] p-3">
+        <p class="text-[12.5px] font-bold leading-relaxed">🎧 شغّل التسجيل بالسرعة اللي تناسبك، واكتب اللي بتسمعه في صندوق «النص المفرَّغ» الكبير فوق — ولو حابب تحدد مكانك في التسجيل اضغط «طابع زمني» وبيتحط الوقت الحالي [دقيقة:ثانية] في مكان الكتابة.</p>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <button id="s1-audio-ts" type="button" class="btn btn-slate">⏱️ إدراج طابع زمني [دقيقة:ثانية]</button>
+          <button id="s1-audio-back" type="button" class="btn btn-slate" title="رجوع 5 ثواني">⏪ ٥ ثواني</button>
+          <button id="s1-audio-fwd" type="button" class="btn btn-slate" title="تقديم 5 ثواني">⏩ ٥ ثواني</button>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-3 leading-relaxed">💡 الطريق المضمون على أي جهاز حتى بدون نت: «الكتابة أثناء الاستماع». أما «التحويل التلقائي» فبيشغّل التسجيل على مكبر الصوت ويسمع عن طريق المايك — محتاج Chrome وإنترنت، وبيفشل كتير على الموبايل لأن نظام الصوت بيمنع صوت السماعة من وصول المايك، وساعتها المنصة بتوقف بلوضح وتحوّلك للوضع اليدوي المضمون.</p>
+    </div>
   </div>
 
   <div class="card">
@@ -1455,7 +1492,7 @@ html.dark .diff-btn.active{background:rgba(99,102,241,.16);color:#a5b4fc}
           <input type="number" id="cp-hours" class="field" value="3" min="1" max="12" step="0.5">
         </div>
         <div>
-          <p class="label-mini mb-1.5">مدة الجلسة</p>
+          <p class="label-mini mb-1.5">مدة الجلسة (دقايق)</p>
           <select id="cp-slen" class="field">
             <option value="25">25 دقيقة (بومودورو)</option>
             <option value="45" selected>45 دقيقة</option>
@@ -1463,7 +1500,7 @@ html.dark .diff-btn.active{background:rgba(99,102,241,.16);color:#a5b4fc}
           </select>
         </div>
         <div>
-          <p class="label-mini mb-1.5">الراحة بين الجلسات</p>
+          <p class="label-mini mb-1.5">الراحة بين الجلسات (دقايق)</p>
           <input type="number" id="cp-brk" class="field" value="10" min="3" max="30">
         </div>
         <div>
@@ -1504,6 +1541,7 @@ html.dark .diff-btn.active{background:rgba(99,102,241,.16);color:#a5b4fc}
     <div class="text-center py-2">
       <p id="cr-phase" class="text-lg font-black mb-1"></p>
       <p class="cr-clock" id="cr-clock">45:00</p>
+      <p class="text-[11px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">⏱️ العدّاد بالدقايق الحقيقية — المتبقي حتى نهاية المرحلة</p>
       <div class="progress-track max-w-md mx-auto mt-3"><div id="cr-bar" class="progress-bar" style="width:0%"></div></div>
       <p id="cr-prog" class="label-mini mt-2"></p>
     </div>
@@ -1580,7 +1618,7 @@ html.dark .diff-btn.active{background:rgba(99,102,241,.16);color:#a5b4fc}
         <p class="text-[13px] font-bold">تصميم وتطوير: <span class="text-indigo-500">Ziad Ashraf</span> (زياد أشرف)</p>
         <a href="https://instagram.com/ziaadd_1" target="_blank" rel="noopener" class="text-[12px] font-bold text-pink-600 dark:text-pink-400 hover:underline">📸 انستجرام: <bdi dir="ltr">@ziaadd_1</bdi></a>
       </div>
-      <p class="text-[11px] text-slate-400 dark:text-slate-500">الإصدار 4.0 — الكامبات الدراسية ⏱️ + استوديو التخصيص 🎨 + تحدي الستين ثانية ⚡ © 2026 — جميع الحقوق محفوظة</p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500">الإصدار 4.0.2 — الكامبات الدراسية ⏱️ + استوديو التخصيص 🎨 + تحدي الستين ثانية ⚡ © 2026 — جميع الحقوق محفوظة</p>
     </div>
   </div>
 </footer>
@@ -1994,6 +2032,83 @@ async function saveElementAsPNG(el, name) {
       { label: '🔄 حاول تاني', fn: () => saveElementAsPNG(el, name) },
       { label: '🖨️ طباعة بدلاً من ذلك', fn: () => printHTML(name, '<h1>' + esc(name) + '</h1>' + (el.innerText || '').split(/\n{2,}/).map(p => '<p style="margin:0 0 12px">' + esc(p).replace(/\n/g, '<br>') + '</p>').join('')) }
     ]);
+  }
+}
+/* ===== مستند ملخص نظيف للتصدير (PDF/Word/صورة) — تصميم ثابت الأناقة على الموبايل والكمبيوتر =====
+   المشكلة: كنا بنصدّر innerHTML فيه فئات Tailwind — وورد ما يفهمهاش والالتقاط على الموبايل بيتأثر بعرض الشاشة.
+   الحل: نبني المستند بنفسنا بأنماط inline مضمونة + عرض ثابت 820px. */
+function summaryDocNode() {
+  const d = window.__s4Last;
+  if (!d || !d.blocks || !d.blocks.length) return null;
+  const st = document.createElement('div');
+  st.setAttribute('dir', 'rtl');
+  st.style.cssText = 'width:820px;background:#ffffff;color:#0f172a;font-family:Cairo,\'Segoe UI\',Tahoma,Arial,sans-serif;font-size:16.5px;line-height:2.05;padding:34px;box-sizing:border-box;';
+  const parts = [];
+  parts.push('<div style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#ffffff;border-radius:18px;padding:24px 28px;margin-bottom:24px;">' +
+    '<div style="font-size:13px;font-weight:700;opacity:.9">منصة خُلاصة • ' + esc(new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })) + '</div>' +
+    '<div style="font-size:25px;font-weight:900;margin-top:6px">' + esc(d.title || 'الملخص') + '</div>' +
+    '<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;font-weight:800">' +
+    '<span style="background:rgba(255,255,255,.2);border-radius:999px;padding:5px 14px">نسبة التلخيص: ' + (d.ratio || 0) + '%</span>' +
+    '<span style="background:rgba(255,255,255,.2);border-radius:999px;padding:5px 14px">النص الأصلي: ' + (d.origWords || 0) + ' كلمة</span>' +
+    '<span style="background:rgba(255,255,255,.2);border-radius:999px;padding:5px 14px">الملخص: ' + (d.sumWords || 0) + ' كلمة</span>' +
+    '</div></div>');
+  let n = 0;
+  d.blocks.forEach(b => {
+    if (b.type === 'b') {
+      n++;
+      parts.push('<div style="display:flex;align-items:flex-start;gap:12px;margin:0 0 14px;">' +
+        '<span style="flex-shrink:0;width:29px;height:29px;border-radius:999px;background:#eef2ff;color:#4338ca;font-weight:900;font-size:14.5px;display:flex;align-items:center;justify-content:center;margin-top:5px;">' + n + '</span>' +
+        '<span style="flex:1;text-align:justify;">' + esc(b.text) + '</span></div>');
+    } else {
+      parts.push('<p style="margin:0 0 16px;text-align:justify;">' + esc(b.text) + '</p>');
+    }
+  });
+  if (d.keys && d.keys.length) {
+    parts.push('<div style="border-top:2px solid #e2e8f0;margin-top:22px;padding-top:16px;">' +
+      '<div style="font-size:13.5px;font-weight:900;color:#6d28d9;margin-bottom:10px;">🔑 الكلمات المفتاحية</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+      d.keys.map(k => '<span style="background:#f5f3ff;color:#6d28d9;border-radius:999px;padding:5px 15px;font-size:13.5px;font-weight:800">#' + esc(k) + '</span>').join('') +
+      '</div></div>');
+  }
+  parts.push('<div style="border-top:2px solid #e2e8f0;margin-top:24px;padding-top:13px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:#64748b;">' +
+    '<span>منصة خُلاصة (khulasa) — تطوير Ziad Ashraf</span><bdi dir="ltr">Instagram @ziaadd_1</bdi></div>');
+  st.innerHTML = parts.join('');
+  return st;
+}
+function summaryDocHtml() {
+  const n = summaryDocNode();
+  return n ? n.innerHTML : '';
+}
+/* حفظ مرحلة جاهزة (نود مبني بنفسنا) كـ PDF — نفس طبقات الأمان الثلاثة */
+async function saveStageAsPDF(stage, name) {
+  if (!stage) return false;
+  /* html2canvas لازم العنصر متعلق بالصفحة (بيستنسخ المستند كله في iframe) —
+     لو النود لسه مش في الـ DOM بنعلقه خارج الشاشة الأول، وده كان سبب فشل التصدير */
+  let attached = false;
+  if (!stage.isConnected) {
+    stage.style.cssText += ';position:fixed;left:-99999px;top:0;z-index:-1;';
+    document.body.appendChild(stage);
+    attached = true;
+  }
+  try {
+    if (await ensureH2C()) {
+      try {
+        const canvas = await h2cCapture(stage, 2.2);
+        canvasToPdfPages(canvas, name);
+        return true;
+      } catch (e) { console.error('stage pdf failed:', e); }
+    }
+    if (await ensureJsPdf()) {
+      try {
+        const canvas = textToBrandCanvas(name.replace('khulasa-', ''), stage.innerText);
+        if (canvas) { canvasToPdfPages(canvas, name); return true; }
+      } catch (e) { console.error('canvas-text fallback failed:', e); }
+    }
+    toast('تعذّر إنشاء الـ PDF مباشرة على هذا الجهاز — فتحت لك نافذة الطباعة: اختر «حفظ كـ PDF» من خيارات الطباعة', 'info', 9000);
+    printHTML(name, textToPrintHtml(name.replace('khulasa-', ''), stage.innerText));
+    return false;
+  } finally {
+    if (attached) stage.remove();
   }
 }
 async function copyText(text) {
@@ -2504,7 +2619,8 @@ async function routeFiles(files, target, fileBox, progressWrap) {
       } else if (kind === 'audio') {
         setChip(chipEl, CHIP_AUDIO, '🎙️ صوت');
         registerLecture({ name: f.name, kind: 'audio', size: f.size, text: '', file: f });
-        toast('تم حفظ التسجيل "' + f.name + '" في مكتبة المحاضرات ✓ — هتلاقيه في قسم «المحاضرات» وتقدر تشغّله في أي وقت', 'success', 6000);
+        try { if (hooks.onAudio) hooks.onAudio(f); } catch (e) { console.error('onAudio hook:', e); }
+        toast('تم استلام التسجيل "' + f.name + '" ✓ — جهزنالك لوحة استخراج النص تحت بصوت التشغيل السريع', 'success', 5000);
       } else {
         const t = await f.text();
         appendTextTo(target, t);
@@ -2725,6 +2841,146 @@ function demoTranscript() {
   toast('تم إدراج نص تجريبي جاهز للتجربة ✓', 'success');
 }
 
+/* ===== استخراج نص من ملف صوتي مرفوع: تحويل تلقائي (سماعة + كتابة) + وضع كتابة بدون نت =====
+   ملاحظة صريحة: التحويل التلقائي بيعتمد على المايك وهو بيسمع صوت السماعة — بيشتغل بس
+   على Chrome/Edge مفتوح + إنترنت + مايك مسموح، وبيفشل غالباً على الموبايل (مانع الصدى).
+   عشان كده فيه «حارس مهلة» بيقفل الوضع تلقائياً لو سمع صمت 15 ثانية، ويوجه للمضمون. */
+const S1A = { recog: null, on: false, base: '', watch: null, gotAny: false };
+function s1aStopUI() {
+  const a = $('#s1-audio-auto'), s = $('#s1-audio-stop');
+  if (a) a.classList.remove('hidden');
+  if (s) s.classList.add('hidden');
+}
+function s1aStop(silent) {
+  S1A.on = false;
+  if (S1A.watch) { clearTimeout(S1A.watch); S1A.watch = null; }
+  if (S1A.recog) { try { S1A.recog.onend = null; S1A.recog.onresult = null; S1A.recog.stop(); } catch (e) {} }
+  S1A.recog = null;
+  try { const el = $('#s1-audio-el'); if (el) el.pause(); } catch (e) {}
+  s1aStopUI();
+  if (!silent) toast('تم إيقاف التحويل — راجع النص المفرّغ وكمّل بنفسك لو حابب ✓', 'info');
+}
+function s1aAuto() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const a = $('#s1-audio-el'), live = $('#s1-audio-live');
+  if (!SR) {
+    $('#s1-audio-manual-box').classList.remove('hidden');
+    toast('متصفحك لا يدعم التحويل التلقائي — استخدم «الكتابة أثناء الاستماع»: بتشتغل بدون إنترنت ✓', 'warn', 9000);
+    return;
+  }
+  S1A.base = $('#s1-text').value.trim();
+  S1A.on = true; S1A.gotAny = false;
+  $('#s1-audio-auto').classList.add('hidden');
+  $('#s1-audio-stop').classList.remove('hidden');
+  live.classList.remove('hidden');
+  const smallScreen = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+  live.textContent = smallScreen
+    ? '🎧 جارٍ الاستماع للتسجيل... لو مفيش كلام اتحوّل خلال 15 ثانية هيوقف تلقائياً — على الموبايل الوضع المضمون هو «الكتابة أثناء الاستماع» (بدون نت)'
+    : '🎧 جارٍ الاستماع للتسجيل — ارفع صوت الجهاز وسيبه مكشوف...';
+  /* حارس مهلة: لو محصّلش أي كلام خلال 15 ثانية — نوقف ونشرح بدل ما نعلّق صامت */
+  S1A.watch = setTimeout(() => {
+    if (!S1A.on || S1A.gotAny) return;
+    s1aStop(true);
+    live.classList.remove('hidden');
+    live.textContent = '⚠️ التحويل التلقائي معرفش يسمع كلام واضح — ده بيحصل غالباً على الموبايل لأن نظام الصوت بيمنع صوت السماعة من وصول المايك، أو إن مفيش إنترنت. الطريق المضمون على أي جهاز: «الكتابة أثناء الاستماع» شغالة 100% حتى بدون نت ✓';
+    $('#s1-audio-manual-box').classList.remove('hidden');
+    toast('حوّلناك للوضع اليدوي المضمون — كتابة أثناء الاستماع بدون نت ✓', 'info', 6000);
+  }, 15000);
+  const r = new SR();
+  r.lang = 'ar-EG'; r.continuous = true; r.interimResults = true;
+  r.onresult = e => {
+    if (!S1A.on) return;
+    let interim = '', fin = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) fin += t + ' '; else interim += t;
+    }
+    if ((fin + interim).trim()) { S1A.gotAny = true; if (S1A.watch) { clearTimeout(S1A.watch); S1A.watch = null; } }
+    if (fin.trim()) S1A.base = (S1A.base ? S1A.base + ' ' : '') + fin.trim();
+    const ta = $('#s1-text');
+    ta.value = S1A.base;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    live.textContent = interim ? '🎧 ' + interim : '🎧 جارٍ الاستماع...';
+  };
+  r.onerror = ev => {
+    if (ev.error === 'network') {
+      s1aStop(true);
+      live.classList.remove('hidden');
+      live.textContent = '⚠️ التحويل التلقائي محتاج اتصال إنترنت في المتصفح ده (محرك التعرف بتعمل عليه جوجل) — استخدم «الكتابة أثناء الاستماع» شغالة 100% بدون إنترنت';
+      $('#s1-audio-manual-box').classList.remove('hidden');
+    } else if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+      s1aStop(true);
+      toast('اسمح بالمايكروفون من إعدادات المتصفح وارفع صوت الجهاز — أو استخدم وضع الكتابة اليدوي', 'error', 8000);
+    }
+  };
+  r.onend = () => { if (S1A.on) setTimeout(() => { try { r.start(); } catch (e) {} }, 300); };
+  try { r.start(); } catch (e) {
+    s1aStop(true);
+    toast('تعذر بدء الاستماع — استخدم وضع الكتابة أثناء الاستماع', 'error');
+    return;
+  }
+  S1A.recog = r;
+  try { a.currentTime = 0; } catch (e) {}
+  a.playbackRate = parseFloat(($('#s1-audio-rate') || {}).value) || 1;
+  a.play().catch(() => toast('اضغط تشغيل للتسجيل بنفسك والتحويل هيسمع ويكتب', 'info'));
+  a.onended = () => { if (S1A.on) setTimeout(() => s1aStop(), 1500); };
+  toast('التسجيل هيشغل على مكبر الصوت والمنصة هتسمع وتكتب فوراً 🎧 — ارفع الصوت وسيب المايك مكشوف', 'success', 8000);
+}
+function setupAudioTranscribe() {
+  hooks.onAudio = f => {
+    const card = $('#s1-audio-card');
+    if (!card) return;
+    const a = $('#s1-audio-el');
+    if (a.dataset.url) { try { URL.revokeObjectURL(a.dataset.url); } catch (e) {} }
+    a.src = URL.createObjectURL(f);
+    a.dataset.url = a.src;
+    a.load();
+    $('#s1-audio-name').textContent = f.name + ' (' + fmtSize(f.size) + ')';
+    card.classList.remove('hidden');
+    $('#s1-audio-manual-box').classList.add('hidden');
+    $('#s1-audio-live').classList.add('hidden');
+    s1aStopUI();
+    try { switchSection('sec1'); } catch (e) {}
+    setTimeout(() => { try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 250);
+  };
+  const rateSel = $('#s1-audio-rate');
+  if (rateSel) rateSel.addEventListener('change', () => { $('#s1-audio-el').playbackRate = parseFloat(rateSel.value) || 1; });
+  const autoBtn = $('#s1-audio-auto');
+  if (autoBtn) autoBtn.addEventListener('click', s1aAuto);
+  const stopBtn = $('#s1-audio-stop');
+  if (stopBtn) stopBtn.addEventListener('click', () => s1aStop());
+  const manBtn = $('#s1-audio-manual');
+  if (manBtn) manBtn.addEventListener('click', () => {
+    $('#s1-audio-manual-box').classList.remove('hidden');
+    $('#s1-audio-live').classList.add('hidden');
+    const p = $('#s1-audio-el').play();
+    if (p && p.catch) p.catch(() => {});
+    toast('شغّل التسجيل واكتب في صندوق «النص المفرّغ» — وزر «طابع زمني» بيسجل مكانك بالدقيقة والثانية ✓', 'info', 7000);
+  });
+  const tsBtn = $('#s1-audio-ts');
+  if (tsBtn) tsBtn.addEventListener('click', () => {
+    const a = $('#s1-audio-el');
+    const cur = a.currentTime || 0;
+    const stamp = '[' + String(Math.floor(cur / 60)).padStart(2, '0') + ':' + String(Math.floor(cur % 60)).padStart(2, '0') + '] ';
+    const ta = $('#s1-text');
+    const pos = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+    ta.value = ta.value.slice(0, pos) + stamp + ta.value.slice(pos);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = pos + stamp.length;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const backBtn = $('#s1-audio-back');
+  if (backBtn) backBtn.addEventListener('click', () => {
+    const a = $('#s1-audio-el');
+    try { a.currentTime = Math.max(0, (a.currentTime || 0) - 5); } catch (e) {}
+  });
+  const fwdBtn = $('#s1-audio-fwd');
+  if (fwdBtn) fwdBtn.addEventListener('click', () => {
+    const a = $('#s1-audio-el');
+    try { a.currentTime = Math.min(a.duration || 1e9, (a.currentTime || 0) + 5); } catch (e) {}
+  });
+}
+
 /* ===== أزرار عامة: إرسال بين الأقسام، مسح، نسخ، طباعة، حفظ ===== */
 function setupCommonButtons() {
   document.addEventListener('click', e => {
@@ -2773,13 +3029,23 @@ function setupCommonButtons() {
     else if (what === 'sec1-paper') paperFromSource('#s1-text', 'قسم التفريغ الصوتي');
     else if (what === 'sec2-paper') paperFromSource('#s2-text', 'قارئ PDF');
     else if (what === 'sec4-paper') openPaperSheet();
-    else if (what === 'sec4-pdf') { const el = $('#s4-output'); if (!el || !el.dataset.done || !el.innerText.trim()) return toast('ولّد الملخص أولاً', 'warn'); await saveElementAsPDF(el, 'khulasa-الملخص'); }
+    else if (what === 'sec4-pdf') {
+      const el = $('#s4-output');
+      if (!el || !el.dataset.done || !el.innerText.trim()) return toast('ولّد الملخص أولاً', 'warn');
+      const doc = summaryDocNode();
+      if (doc) { toast('جارٍ تجهيز الـ PDF...', 'info'); await saveStageAsPDF(doc, 'khulasa-الملخص'); }
+      else await saveElementAsPDF(el, 'khulasa-الملخص');
+    }
     else if (what === 'sec4-img') openImageCards('sec4');
-    else if (what === 'sec4-word') { const el = $('#s4-output'); if (!el.innerText.trim()) return toast('ولّد الملخص أولاً', 'warn'); saveWordDoc('khulasa-الملخص', 'الملخص — منصة خلاصة', '<h1>الملخص</h1>' + el.innerHTML); }
+    else if (what === 'sec4-word') {
+      const el = $('#s4-output'); if (!el.innerText.trim()) return toast('ولّد الملخص أولاً', 'warn');
+      const docHtml = summaryDocHtml();
+      saveWordDoc('khulasa-الملخص', 'الملخص — منصة خلاصة', docHtml || ('<h1>الملخص</h1>' + el.innerHTML));
+    }
     else if (what === 'sec4-txt') { const el = $('#s4-output'); if (!el.innerText.trim()) return toast('ولّد الملخص أولاً', 'warn'); saveTXT('khulasa-الملخص', el.innerText); }
     else if (what === 'sec6-pdf') await saveElementAsPDF($('#s6-output'), 'khulasa-المعالجة-الشاملة');
     else if (what === 'sec6-img') openImageCards('sec6');
-    else if (what === 'sec6-word') { const el = $('#s6-output'); if (!el.innerText.trim()) return toast('شغّل المعالجة أولاً', 'warn'); saveWordDoc('khulasa-المعالجة-الشاملة', 'المعالجة الشاملة — منصة خلاصة', '<h1>المعالجة السحرية الشاملة</h1>' + el.innerHTML); }
+    else if (what === 'sec6-word') { const el = $('#s6-output'); if (!el.innerText.trim()) return toast('شغّل المعالجة أولاً', 'warn'); saveWordDoc('khulasa-المعالجة-الشاملة', 'المعالجة الشاملة — منصة خلاصة', textToPrintHtml('المعالجة السحرية الشاملة', el.innerText)); }
   }));
 }
 
@@ -4273,6 +4539,7 @@ function srRenderBoard(hi) {
    وبيحفظ تقدمك على جهازك 100% أوفلاين.
    ========================================================= */
 const CAMP_KEY = 'kh_camps_v1';
+let campMem = []; /* نسخة داخل الذاكرة — الكامبات تفضل شغالة حتى لو التخزين محظور (وضع التخفي / متصفح التطبيقات) */
 const CAMP_TIPS = [
   'قسّم مذاكرتك لجلسات مع راحة بينهم — دماغك بتحفظ أكتر لما بتتنفس 🧠',
   'ابدأ بأصعب مادة وانت في قمة تركيزك — الباقي هيبقى سهل بعدها 💪',
@@ -4283,8 +4550,38 @@ const CAMP_TIPS = [
   'اشرب مياه وكل حاجة خفيفة — الدماغ بيمتص أكتر لما الجسم مرتاح 💧',
   'كل جلسة بتخلصها دي خطوة قربتك من النجاح — كمّل بنفس الحماس 🔥'
 ];
-function campLoad() { try { return JSON.parse(localStorage.getItem(CAMP_KEY) || '[]'); } catch (e) { return []; } }
-function campSaveAll(list) { try { localStorage.setItem(CAMP_KEY, JSON.stringify(list)); } catch (e) {} }
+/* campLoad بيطبّع أي بيانات قديمة أو تالفة: الكامب اللي خطته ناقصة/مشوهة بيتعاد بناؤها
+   من إعداداته — عشان بيانات قديمة من نسخة سابقة ما تكسرش القايمة كلها (ده كان سبب
+   إن «الكامبات مش شغالة» عند ناس كتير) */
+function campLoad() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(CAMP_KEY) || 'null'); } catch (e) { raw = null; }
+  if (!Array.isArray(raw)) raw = campMem.slice();
+  const clean = [];
+  raw.forEach(c => {
+    try {
+      if (!c || typeof c !== 'object') return;
+      const cfg = {
+        name: String(c.name || 'كامبي الدراسي'),
+        subjects: (Array.isArray(c.subjects) && c.subjects.length) ? c.subjects.map(String).filter(Boolean) : [],
+        hours: Math.min(12, Math.max(1, parseFloat(c.hours) || 3)),
+        sessLen: Math.min(120, Math.max(10, parseInt(c.sessLen, 10) || 45)),
+        brk: Math.min(30, Math.max(3, parseInt(c.brk, 10) || 10)),
+        longEvery: parseInt(c.longEvery, 10) || 0,
+        days: Math.min(30, Math.max(1, parseInt(c.days, 10) || 5)),
+        startMin: Math.max(0, Math.min(1439, parseInt(c.startMin, 10) || 960))
+      };
+      let plan = (Array.isArray(c.plan) && c.plan.length) ? c.plan.filter(d => d && Array.isArray(d.rows) && d.rows.length) : [];
+      if (!plan.length) plan = buildCampPlan(cfg); /* الخطة مفقودة أو كلها تالفة → نعيد بناءها */
+      if (plan && plan.length) clean.push(Object.assign({}, cfg, c, { plan: plan, done: Math.max(0, parseInt(c.done, 10) || 0) }));
+    } catch (e) { /* كامب مستحيل إصلاحه — نستنى عليه ونكمل */ }
+  });
+  return clean;
+}
+function campSaveAll(list) {
+  campMem = Array.isArray(list) ? list.slice() : []; /* الذاكرة دايماً — التخزين لو متاح */
+  try { localStorage.setItem(CAMP_KEY, JSON.stringify(list)); } catch (e) {}
+}
 function campHM(min) { const h = Math.floor(min / 60) % 24, m = Math.round(min % 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
 function campLen(min) { return min >= 60 ? ((min % 60) ? (Math.floor(min / 60) + 'س ' + (min % 60) + 'د') : (Math.floor(min / 60) + ' ساعات')) : (min + ' د'); }
 function campBeep(up) {
@@ -4325,35 +4622,37 @@ function buildCampPlan(cfg) {
 }
 let campTimer = null, campRun = null;
 function campSessTotal(c) { return c.plan.reduce((a, d) => a + d.rows.filter(r => r.kind === 's').length, 0); }
+function renderCampCard(c) {
+  const total = campSessTotal(c);
+  const pct = total ? Math.round((c.done || 0) * 100 / total) : 0;
+  const allDone = (c.done || 0) >= total;
+  const daysHtml = c.plan.map(d =>
+    '<p class="camp-day-t">📅 اليوم ' + d.day + '</p>' +
+    d.rows.map(r => r.kind === 's'
+      ? '<div class="camp-sess"><span class="chip bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 shrink-0">📚 مذاكرة</span><span class="font-black flex-1 truncate">' + esc(r.sub) + '</span><span class="text-slate-500 dark:text-slate-400 text-[11px] shrink-0"><bdi dir="ltr">' + campHM(r.t) + ' → ' + campHM(r.t + r.len) + '</bdi></span><span class="chip bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 shrink-0">' + campLen(r.len) + '</span></div>'
+      : '<div class="camp-sess opacity-75"><span class="chip bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300 shrink-0">☕ راحة' + (r.long ? ' طويلة' : '') + '</span><span class="flex-1"></span><span class="text-slate-500 dark:text-slate-400 text-[11px] shrink-0"><bdi dir="ltr">' + campHM(r.t) + ' → ' + campHM(r.t + r.len) + '</bdi></span><span class="chip bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 shrink-0">' + campLen(r.len) + '</span></div>'
+    ).join('')
+  ).join('');
+  return '<div class="rounded-2xl border border-slate-200 dark:border-[#26335c] p-4" data-camp="' + c.id + '">' +
+    '<div class="flex items-center justify-between flex-wrap gap-2 mb-1.5">' +
+    '<h4 class="font-black">🏕️ ' + esc(c.name) + '</h4>' +
+    '<div class="flex gap-2">' +
+    '<button type="button" class="btn btn-primary !py-1.5 !px-3" data-camp-run="' + c.id + '">' + (allDone ? '🔄 اراجع الكامب تاني' : ((c.done || 0) ? '▶️ كمّل الكامب' : '▶️ ابدأ الكامب')) + '</button>' +
+    '<button type="button" class="btn btn-rose !py-1.5 !px-3" data-camp-del="' + c.id + '" title="حذف الكامب">🗑️</button></div></div>' +
+    '<div class="flex flex-wrap gap-1.5 mb-2">' +
+    '<span class="chip bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">⏱️ ' + c.hours + ' ساعات/يوم</span>' +
+    '<span class="chip bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300">📆 ' + c.days + ' أيام</span>' +
+    '<span class="chip bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300">🎯 ' + total + ' جلسة</span>' +
+    '<span class="chip bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300">✅ خلصت ' + (c.done || 0) + ' / ' + total + '</span></div>' +
+    '<div class="progress-track"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
+    '<details class="mt-2"><summary class="cursor-pointer text-[12px] font-black text-indigo-600 dark:text-indigo-300">👀 شوف الجدول الكامل</summary><div class="mt-1">' + daysHtml + '</div></details>' +
+    '</div>';
+}
 function renderCamps() {
   const box = $('#cp-list'); if (!box) return;
   const list = campLoad();
-  box.innerHTML = list.length ? list.map(c => {
-    const total = campSessTotal(c);
-    const pct = total ? Math.round((c.done || 0) * 100 / total) : 0;
-    const allDone = (c.done || 0) >= total;
-    const daysHtml = c.plan.map(d =>
-      '<p class="camp-day-t">📅 اليوم ' + d.day + '</p>' +
-      d.rows.map(r => r.kind === 's'
-        ? '<div class="camp-sess"><span class="chip bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300 shrink-0">📚 مذاكرة</span><span class="font-black flex-1 truncate">' + esc(r.sub) + '</span><span class="text-slate-500 dark:text-slate-400 text-[11px] shrink-0"><bdi dir="ltr">' + campHM(r.t) + ' → ' + campHM(r.t + r.len) + '</bdi></span><span class="chip bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 shrink-0">' + campLen(r.len) + '</span></div>'
-        : '<div class="camp-sess opacity-75"><span class="chip bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300 shrink-0">☕ راحة' + (r.long ? ' طويلة' : '') + '</span><span class="flex-1"></span><span class="text-slate-500 dark:text-slate-400 text-[11px] shrink-0"><bdi dir="ltr">' + campHM(r.t) + ' → ' + campHM(r.t + r.len) + '</bdi></span><span class="chip bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 shrink-0">' + campLen(r.len) + '</span></div>'
-      ).join('')
-    ).join('');
-    return '<div class="rounded-2xl border border-slate-200 dark:border-[#26335c] p-4" data-camp="' + c.id + '">' +
-      '<div class="flex items-center justify-between flex-wrap gap-2 mb-1.5">' +
-      '<h4 class="font-black">🏕️ ' + esc(c.name) + '</h4>' +
-      '<div class="flex gap-2">' +
-      '<button type="button" class="btn btn-primary !py-1.5 !px-3" data-camp-run="' + c.id + '">' + (allDone ? '🔄 اراجع الكامب تاني' : ((c.done || 0) ? '▶️ كمّل الكامب' : '▶️ ابدأ الكامب')) + '</button>' +
-      '<button type="button" class="btn btn-rose !py-1.5 !px-3" data-camp-del="' + c.id + '" title="حذف الكامب">🗑️</button></div></div>' +
-      '<div class="flex flex-wrap gap-1.5 mb-2">' +
-      '<span class="chip bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">⏱️ ' + c.hours + ' ساعات/يوم</span>' +
-      '<span class="chip bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-300">📆 ' + c.days + ' أيام</span>' +
-      '<span class="chip bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300">🎯 ' + total + ' جلسة</span>' +
-      '<span class="chip bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300">✅ خلصت ' + (c.done || 0) + ' / ' + total + '</span></div>' +
-      '<div class="progress-track"><div class="progress-bar" style="width:' + pct + '%"></div></div>' +
-      '<details class="mt-2"><summary class="cursor-pointer text-[12px] font-black text-indigo-600 dark:text-indigo-300">👀 شوف الجدول الكامل</summary><div class="mt-1">' + daysHtml + '</div></details>' +
-      '</div>';
-  }).join('') : '<p class="text-[13px] text-slate-400 font-bold text-center py-6">لسه مفيش كامبات — اعمل أول كامب من الفورم اللي فوق وابدأ 💪</p>';
+  /* كل كامب بيترد في كارت منفصل بعزل أخطاء — كارت تالف عمره ما يوقف القايمة كلها */
+  box.innerHTML = list.length ? list.map(c => { try { return renderCampCard(c); } catch (e) { return ''; } }).join('') : '<p class="text-[13px] text-slate-400 font-bold text-center py-6">لسه مفيش كامبات — اعمل أول كامب من الفورم اللي فوق وابدأ 💪</p>';
 }
 function campCreate() {
   const name = $('#cp-name').value.trim() || 'كامبي الدراسي';
@@ -4382,7 +4681,7 @@ function campStartRun(id) {
   const sessIdxs = flat.map((r, k) => r.kind === 's' ? k : -1).filter(k => k >= 0);
   const done = Math.min(c.done || 0, sessIdxs.length);
   const i = (done >= sessIdxs.length) ? 0 : sessIdxs[done];
-  campRun = { id, list: flat, i, left: flat[i].len, paused: false };
+  campRun = { id, list: flat, i, left: flat[i].len * 60, paused: false };
   $('#camp-runner').classList.remove('hidden');
   $('#cr-name').textContent = c.name;
   campPaint(); campTick();
@@ -4398,8 +4697,15 @@ function campPaint() {
     : '☕ وقت الراحة — استرخي ' + campLen(r.len);
   ph.className = 'text-lg font-black mb-1 ' + (isS ? 'text-indigo-600 dark:text-indigo-300' : 'text-amber-600 dark:text-amber-300');
   const mm = Math.floor(campRun.left / 60), ss = campRun.left % 60;
-  $('#cr-clock').textContent = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
-  $('#cr-bar').style.width = Math.round(100 * (1 - campRun.left / r.len)) + '%';
+  const clockEl = $('#cr-clock');
+  if (mm >= 60) {
+    const hh = Math.floor(mm / 60);
+    clockEl.textContent = hh + ':' + String(mm % 60).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  } else {
+    clockEl.textContent = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+  clockEl.title = 'الوقت المتبقي بالدقايق والثواني';
+  $('#cr-bar').style.width = Math.round(100 * (1 - campRun.left / (r.len * 60))) + '%';
   $('#cr-prog').textContent = 'المرحلة رقم ' + (campRun.i + 1) + ' من ' + campRun.list.length + ' — فاضل ' + (campRun.list.length - campRun.i - 1) + ' مرحلة 👏';
   $('#cr-pause').textContent = campRun.paused ? '▶️ متابعة' : '⏸️ إيقاف مؤقت';
 }
@@ -4421,7 +4727,7 @@ function campMarkDone() {
 function campFinishOrNext() {
   if (!campRun) return;
   if (campRun.i + 1 < campRun.list.length) {
-    campRun.i++; campRun.left = campRun.list[campRun.i].len;
+    campRun.i++; campRun.left = campRun.list[campRun.i].len * 60;
     campPaint(); renderCamps();
   } else {
     clearInterval(campTimer);
@@ -4595,6 +4901,7 @@ function setupClearAll() {
   });
 }
 
+
 function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 /* =========================================================
    🎯 مولّد الأسئلة الذكي — أسئلة ليها معنى مش فراغات عشوائية:
@@ -4627,7 +4934,7 @@ function pickDistract(correct, pool, n) {
     if (on.length >= 4 && c.length >= 4 && (on.includes(c) || c.includes(on))) return false;
     return true;
   });
-  cands.sort((a, b) => Math.abs(normArW(a).length - c.length) - Math.abs(normArW(b).length - c.length));
+  cands.sort((a, b) => (Math.abs(countWords(a) - (countWords(correct) || 1)) - Math.abs(countWords(b) - (countWords(correct) || 1))) || (Math.abs(normArW(a).length - c.length) - Math.abs(normArW(b).length - c.length)));
   const out = [], seen = new Set();
   for (const o of cands) {
     const k = normArW(o);
@@ -4650,10 +4957,15 @@ function buildKnowledge(text) {
       K.defs.push({ subj: m[1].trim(), def: m[2].trim().replace(/[.،؛]$/, ''), s });
     else if ((m = s.match(/^(.{3,40})\s*[:：]\s*(.{10,})$/)) && countWords(m[1]) <= 6)
       K.defs.push({ subj: m[1].trim(), def: m[2].trim().replace(/[.،؛]$/, ''), s });
-    /* وظيفة/دور: «الفاعل + فعل + الباقي» — السؤال بيتكتب من نفس كلمات النص فبيفضل سليم نحوياً */
+    /* وظيفة/دور: «الفاعل + فعل + الباقي» — الفاعل لازم يكون نوبة اسم نظيفة:
+       من غير هو/هي (دي تعريف) ومن غير «التي/الذي» (التابعة بتمتد للجملة اللي بعدها) —
+       وإلا السؤال يطلع جملة مكسورة زيك زي ما حصل قبل كده */
     if ((m = s.match(fnRe)) && countWords(m[1]) <= 8) {
-      const subj = m[1].trim(), obj = m[3].replace(/[.،؛]$/, '').trim();
-      if (countWords(obj) >= 3) K.funcs.push({ q: 'حسب النص، ماذا ' + m[2].trim() + ' ' + subj + '؟', correct: obj, s });
+      const subj0 = m[1].trim(), obj = m[3].replace(/[.،؛]$/, '').trim();
+      const relBad = /(?:\s|^)(?:هو|هي|هى|التي|الذي|الذين|وهو|وهي|و التي|و الذي)(?:\s|$)/.test(subj0);
+      if (!relBad && countWords(obj) >= 3 && countWords(subj0) <= 6) {
+        K.funcs.push({ q: 'حسب النص، ماذا ' + m[2].trim() + ' ' + subj0 + '؟', correct: obj, s });
+      }
     }
     /* قائمة أمثلة: «مثل أ و ب و ج» */
     const lm = s.match(/(?:مثل|ومثل)\s+([^،.:؛!؟]{6,90})/);
@@ -4751,10 +5063,16 @@ function genQuiz(text, cfg, level) {
     let c = d.def;
     if (countWords(c) > 12) c = firstClause(c, 12) || c;
     if (!c || countWords(c) < 4) return;
-    /* بنك المموهات: تعريفات تانية + كلمات مفتاحية من النص — عشان النصوص القصيرة كمان تطلع امتحان كامل */
-    const dPool = K.defs.filter(o => o !== d).map(o => { let x = o.def; if (countWords(x) > 12) x = firstClause(x, 12) || x; return bareLead(x || o.def); })
+    const clauseOf = x => { let t = x || ''; if (countWords(t) > 12) t = firstClause(t, 12) || t; return bareLead(t); };
+    const correctTxt = bareLead(c);
+    const subjN = normArW(d.subj);
+    /* بنك المموهات بنفس شكل الإجابة: عبارات كاملة من تعريفات تانية + أول جمل تامة من النص نفسه —
+       عشان الاختيارات تبقى متوازنة ومفيش «كلمة واحدة» وسط عبارات طويلة (الشكوى الأصلية في مستوى سهل) */
+    const dPool = K.defs.filter(o => o !== d).map(o => clauseOf(o.def))
+      .concat(K.sents.filter(s => normArW(s) !== normArW(d.s) && countWords(s) >= 5).map(s => clauseOf(s)))
+      .filter(x => okOpt(x) && normArW(x) !== normArW(correctTxt) && !normArW(x).includes(subjN) && countWords(x) >= 3)
       .concat(K.kws.filter(k => !normArW(d.s).includes(normArW(k))));
-    const q = mkMcq('ما المقصود بـ «' + d.subj + '» كما ورد في النص؟', bareLead(c), dPool, d.s,
+    const q = mkMcq('ما المقصود بـ «' + d.subj + '» كما ورد في النص؟', correctTxt, dPool, d.s,
       'ورد في النص: «' + d.s + '»');
     if (q) cand.def.push(tag(q, 'easy'));
   });
@@ -4762,7 +5080,10 @@ function genQuiz(text, cfg, level) {
     let cc = f.correct;
     if (countWords(cc) > 12) cc = firstClause(cc, 12) || cc;
     if (!cc || countWords(cc) < 3) return;
-    const fPool = K.funcs.filter(o => o !== f).map(o => { let x = o.correct; if (countWords(x) > 12) x = firstClause(x, 12) || x; return bareLead(x || o.correct); })
+    const clauseOf = x => { let t = x || ''; if (countWords(t) > 12) t = firstClause(t, 12) || t; return bareLead(t); };
+    const fPool = K.funcs.filter(o => o !== f).map(o => clauseOf(o.correct))
+      .concat(K.sents.filter(s => normArW(s) !== normArW(f.s) && countWords(s) >= 5).map(s => clauseOf(s)))
+      .filter(x => okOpt(x) && countWords(x) >= 3 && normArW(x) !== normArW(bareLead(cc)))
       .concat(K.kws.filter(k => !normArW(f.s).includes(normArW(k))));
     const q = mkMcq(f.q, bareLead(cc), fPool, f.s,
       'ورد في النص: «' + f.s + '»');
@@ -4770,8 +5091,16 @@ function genQuiz(text, cfg, level) {
   });
   K.lists.forEach(L => {
     const correctTxt = bareLead(L.items[Math.floor(Math.random() * L.items.length)]);
-    const q = mkMcq('حسب النص، أيٌّ مما يلي ذُكر ضمن: «' + L.lead + '»؟', correctTxt,
-      K.kws.filter(k => !normArW(L.s).includes(normArW(k))), L.s,
+    /* بنك المموهات: عناصر قوائم تانية من النص الأول — دي أنسب وأعدل مموهات ممكنة
+       (نفس شكل الإجابة بالظبط) — وبعدها كلمات مفتاحية نضيفة من غير سوابق حرف الجر
+       (لل/بال/وال/كال/فال) عشان مفيش اختيارات ناقصة الصفة زي «للنمو» (شكوى مستوى سهل) */
+    const otherItems = [];
+    K.lists.forEach(o => { if (o !== L) o.items.forEach(it => { const b = bareLead(it); if (b) otherItems.push(b); }); });
+    const kwPool = K.kws.filter(k => !normArW(L.s).includes(normArW(k)) && !/^(?:لل|بال|وال|كال|فال|وبال|ولل)/.test(normArW(k)));
+    /* الصياغة الدقيقة: العناصر بتكون بعد الـ lead مباشرة في نفس الجملة —
+       فالسؤال الصحيح منطقياً هو «ذُكر في سياق الحديث عن…» مش «ضمن: …» */
+    const q = mkMcq('حسب النص، أيٌّ مما يلي ذُكر في سياق الحديث عن: «' + L.lead + '»؟', correctTxt,
+      otherItems.concat(kwPool), L.s,
       'ورد في النص: «' + L.s + '»');
     if (q) cand.list.push(tag(q, 'easy'));
   });
@@ -4785,10 +5114,17 @@ function genQuiz(text, cfg, level) {
     const raws = [val + Math.max(2, Math.round(val * 0.35)), Math.max(pct ? 1 : 2, Math.round(val / 2)), val * 2, Math.max(1, val - Math.round(val * 0.25))];
     const ds = [...new Set(raws.map(fmt))].filter(x => x !== fmt(val)).slice(0, 3);
     if (ds.length < 3) return;
-    /* سؤال كامل بدون أي فراغات: السياق = آخر 6 كلمات قبل الرقم في الجملة */
-    const before = N.s.slice(0, N.s.indexOf(num)).trim().split(/\s+/).filter(Boolean);
-    const ctx = before.slice(Math.max(0, before.length - 6)).join(' ').replace(/[،:؛]$/, '');
-    if (countWords(ctx) < 2) return;
+    /* سياق طبيعي غير مكسور: من بداية الجملة نفسها (مش آخر 6 كلمات ناقصة) —
+       بنشيل وصلات البداية والنهاية (حول/إلى/في...) عشان العبارة تقرأ سليمة */
+    const nIdx = N.s.indexOf(num);
+    let lead = nIdx > 0 ? N.s.slice(0, nIdx).trim().replace(/^[وف]\s+/, '').trim() : '';
+    if (countWords(lead) < 2) return;
+    if (countWords(lead) > 10) {
+      const cm = lead.split(/[،؛]/).map(x => x.trim()).filter(Boolean);
+      lead = (cm.length > 1 ? cm[cm.length - 1] : lead.split(/\s+/).slice(-10).join(' ')).trim();
+    }
+    let ctx = lead.replace(/\s+(?:في|إلى|عن|على|من|حول|مع|بين|ب|ل|وتصل|وتبلغ|وتزداد)+$/g, '').trim();
+    if (countWords(ctx) < 2) ctx = lead;
     const options = shuffle([fmt(val)].concat(ds));
     cand.num.push(tag({ type: 'mcq', q: 'حسب النص، ما العدد أو النسبة المذكورة فيما يخص: «' + ctx + '»؟', options, answer: options.indexOf(fmt(val)), explain: 'الجملة كاملة كما وردت: «' + N.s + '»', source: N.s }, 'mid'));
   });
@@ -6019,7 +6355,7 @@ function init() {
     ['pdf', setupPdfWorker], ['theme', setupTheme], ['nav', setupNav],
     ['guard', globalAnchorGuard], ['uploaders', buildUploaders],
     ['common', setupCommonButtons], ['savehub', setupSaveHub],
-    ['banner', setupRestrictedBanner], ['recorder', setupRecorder],
+    ['banner', setupRestrictedBanner], ['recorder', setupRecorder], ['audiotr', setupAudioTranscribe],
     ['sec2', setupSection2], ['tools', setupTools], ['summary', setupSummary],
     ['cards', setupFlashcards], ['quiz', setupQuiz], ['magic', setupMagic],
     ['export', setupExport], ['drafts', setupDrafts],
@@ -6028,7 +6364,7 @@ function init() {
   ];
   steps.forEach(([name, fn]) => { try { fn(); } catch (e) { console.error('init:' + name, e); } });
   setTimeout(() => toast('أهلاً بك في منصة خلاصة 🌟 — تطوير Ziad Ashraf', 'success'), 600);
-  try { console.log('%ckhulasa v4.0', 'color:#6366f1;font-weight:bold', '— جاهزة 100% أوفلاين ⏱️ كامبات دراسية + 🎨 استوديو تخصيص + ⚡ تحدي 60 ثانية + 🤖 شات بوت — تطوير Ziad Ashraf (@ziaadd_1)'); } catch (e) {}
+  try { console.log('%ckhulasa v4.0.2', 'color:#6366f1;font-weight:bold', '— جاهزة 100% أوفلاين ⏱️ كامبات دراسية + 🎨 استوديو تخصيص + ⚡ تحدي 60 ثانية + 🤖 شات بوت — تطوير Ziad Ashraf (@ziaadd_1)'); } catch (e) {}
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
